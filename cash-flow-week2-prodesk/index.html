@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cash-Flow | Salary & Expense Tracker</title>
+  <meta name="description" content="A salary and expense tracker built with vanilla JavaScript, localStorage, Chart.js, jsPDF, live currency conversion, and budget alerts." />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js" defer></script>
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Prodesk IT · Week 2 Mission</p>
+        <h1>Cash-Flow</h1>
+        <p class="subcopy">A simple dashboard to track salary, daily expenses, and the money left after spending. Built with plain JavaScript and made to feel practical, not overdone.</p>
+      </div>
+
+      <div class="header-actions">
+        <label class="currency-switcher" for="currencySelect">
+          <span>Display currency</span>
+          <select id="currencySelect" aria-label="Display currency selector">
+            <option value="INR">INR</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="AED">AED</option>
+            <option value="JPY">JPY</option>
+          </select>
+        </label>
+
+        <div class="header-buttons">
+          <button id="downloadReportBtn" class="btn btn-primary" type="button">Download Report</button>
+          <button id="clearAllBtn" class="btn btn-secondary" type="button">Clear Data</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="budgetAlert" class="budget-alert hidden" aria-live="polite">
+      <strong>Warning:</strong>
+      <span id="alertText">Your balance is running low.</span>
+    </section>
+
+    <main class="dashboard-grid">
+      <section class="panel form-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Inputs</p>
+            <h2>Manage your numbers</h2>
+          </div>
+          <span class="pill">Vanilla JS</span>
+        </div>
+
+        <form id="salaryForm" class="stack gap-lg" novalidate>
+          <div class="field-group">
+            <label for="salaryInput">Total Salary</label>
+            <div class="input-with-hint">
+              <input id="salaryInput" name="salary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter your salary" required />
+              <small>This value follows the currently selected display currency.</small>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">Set Salary</button>
+        </form>
+
+        <hr class="divider" />
+
+        <form id="expenseForm" class="stack gap-lg" novalidate>
+          <div class="field-group">
+            <label for="expenseNameInput">Expense Name</label>
+            <input id="expenseNameInput" name="expenseName" type="text" maxlength="50" placeholder="Rent, groceries, internet..." required />
+          </div>
+
+          <div class="field-group">
+            <label for="expenseAmountInput">Expense Amount</label>
+            <div class="input-with-hint">
+              <input id="expenseAmountInput" name="expenseAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter expense amount" required />
+              <small>The tracker stores everything safely and converts values when you switch currency.</small>
+            </div>
+          </div>
+
+          <button class="btn btn-dark" type="submit">Add Expense</button>
+        </form>
+
+        <p id="formMessage" class="form-message" aria-live="polite"></p>
+      </section>
+
+      <section class="panel summary-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Overview</p>
+            <h2>Quick summary</h2>
+          </div>
+          <span id="rateBadge" class="pill pill-muted">1 INR = 1 INR</span>
+        </div>
+
+        <div class="summary-cards">
+          <article class="summary-card income-card">
+            <span>Total Salary</span>
+            <h3 id="salaryValue">INR 0.00</h3>
+          </article>
+          <article class="summary-card expense-card">
+            <span>Total Expenses</span>
+            <h3 id="expensesValue">INR 0.00</h3>
+          </article>
+          <article class="summary-card balance-card">
+            <span>Remaining Balance</span>
+            <h3 id="balanceValue">INR 0.00</h3>
+          </article>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-copy">
+            <h3>Balance vs Expenses</h3>
+            <p>The chart refreshes whenever salary changes, an expense is added or deleted, or the currency is switched.</p>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="budgetChart" aria-label="Pie chart showing remaining balance versus total expenses" role="img"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel list-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Expense Log</p>
+            <h2>Recent expenses</h2>
+          </div>
+          <span id="expenseCount" class="pill pill-muted">0 items</span>
+        </div>
+
+        <div id="expenseList" class="expense-list" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
